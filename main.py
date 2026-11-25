@@ -26,28 +26,18 @@ class Cliente:
 
     # SETTERS (ALTERAR OS ATRIBUTOS)
     def set_id(self, id):
-        if not str(id).isdigit():
-            raise ValueError("O ID deve ser um número inteiro.")
         self._id = int(id)
 
     def set_nome(self, nome):
-        if not nome or len(nome) < 3:
-            raise ValueError("O nome deve ter pelo menos 3 caracteres.")
         self._nome = nome
 
     def set_email(self, email):
-        if "@" not in email or "." not in email:
-            raise ValueError("E-mail inválido. Por favor, insira um e-mail válido.")
         self._email = email
 
     def set_telefone(self, telefone):
-        if not telefone.isdigit() or len(telefone) < 8:
-            raise ValueError("Telefone inválido. Por favor, insira um telefone válido.")
         self._telefone = telefone
 
     def set_endereco(self, endereco):
-        if not endereco or len(endereco) < 4:
-            raise ValueError("O endereço deve ter pelo menos 4 caracteres.")
         self._endereco = endereco
 
     def __str__(self):
@@ -61,35 +51,64 @@ class Cadastro:
     def cadastrar_cliente(self):
         print("\n====== Cadastro de Cliente ======")
         id = input("\nDigite o ID do cliente: ")
-        # verifica se o id ja esta cadastrado
-        if id in [str(cliente.get_id()) for cliente in self.clientes]:
+        # verifica se o id é número
+        if not str(id).isdigit() or int(id) in [int(cliente.get_id()) for cliente in self.clientes]:
             while True:
-                print("\nEste ID já está cadastrado. Por favor, insira um ID diferente.")
+                if not str(id).isdigit():
+                    print("ID inválido. Por favor, insira um ID válido (apenas números).\n")
+                elif int(id) in [int(cliente.get_id()) for cliente in self.clientes]:
+                    print("\nEste ID já está cadastrado. Por favor, insira um ID diferente.\n")
+
                 id = input("Digite o ID do cliente: ")
-                if id not in [str(cliente.get_id()) for cliente in self.clientes]:
+                
+                if str(id).isdigit() and int(id) not in [int(cliente.get_id()) for cliente in self.clientes]:
                     break
 
-        nome = input("\nDigite o nome do cliente: ")
+        nome = input("\nDigite o nome do cliente: ").strip()
+        # verifica se o nome tem pelo menos 3 caracteres e é composto apenas por letras
+        if not len(nome) >= 3 or not nome.replace(" ", "").isalpha():
+            while True:
+                print("Nome inválido. Por favor, insira um nome válido (mínimo 3 caracteres apenas letras).\n")
+                nome = input("Digite o nome do cliente: ").strip()
+                if len(nome) >= 3 and nome.replace(" ", "").isalpha():
+                    break
 
         email = input("\nDigite o e-mail do cliente: ")
-        # verifica se o email ja esta cadastrado
-        if email in [cliente.get_email() for cliente in self.clientes]:
-                    while True:
-                        print("\nEste e-mail já está cadastrado. Por favor, insira um e-mail diferente.")
-                        email = input("Digite o e-mail do cliente: ")
-                        if email not in [cliente.get_email() for cliente in self.clientes]:
-                            break
-        
-        telefone = input("\nDigite o telefone do cliente: ")
-        # verifica se o telefone ja esta cadastrado
-        if telefone in [cliente.get_telefone() for cliente in self.clientes]:
+        # verifica se o email tem @ e .
+        if "@" not in email or "." not in email or email in [cliente.get_email() for cliente in self.clientes]:
             while True:
-                print("\nEste telefone já está cadastrado. Por favor, insira um telefone diferente.")
-                telefone = input("Digite o telefone do cliente: ")
-                if telefone not in [cliente.get_telefone() for cliente in self.clientes]:
+                if "@" not in email or "." not in email:
+                    print("E-mail inválido. Por favor, insira um e-mail válido.\n")
+                elif email in [cliente.get_email() for cliente in self.clientes]:
+                    print("\nEste e-mail já está cadastrado. Por favor, insira um e-mail diferente.\n")
+
+                email = input("Digite o e-mail do cliente: ")
+
+                if "@" in email and "." in email and email not in [cliente.get_email() for cliente in self.clientes]:
                     break
         
-        endereco = input("\nDigite o endereço do cliente: ")
+        telefone = input("\nDigite o telefone do cliente: ").strip()
+        # verifica se o telefone tem apenas números e pelo menos 8 dígitos
+        if not telefone.isdigit() or len(telefone) < 8 or telefone in [cliente.get_telefone() for cliente in self.clientes]:
+            while True:
+                if not telefone.isdigit() or len(telefone) < 8:
+                    print("Telefone inválido. Por favor, insira um telefone válido (apenas números, mínimo 8 dígitos).\n")
+                elif telefone in [cliente.get_telefone() for cliente in self.clientes]:
+                    print("\nEste telefone já está cadastrado. Por favor, insira um telefone diferente.\n")
+
+                telefone = input("Digite o telefone do cliente: ").strip()
+
+                if telefone.isdigit() and len(telefone) >= 8 and telefone not in [cliente.get_telefone() for cliente in self.clientes]:
+                    break
+        
+        endereco = input("\nDigite o endereço do cliente: ").strip()
+        # verifica se o endereço tem pelo menos 4 caracteres
+        if len(endereco) < 4:
+            while True:
+                print("Endereço inválido. Por favor, insira um endereço válido (mínimo 4 caracteres).\n")
+                endereco = input("Digite o endereço do cliente: ").strip() 
+                if len(endereco) >= 4:
+                    break
 
         try:
             novo_cliente = Cliente(id, nome, email, telefone, endereco)
