@@ -1,3 +1,6 @@
+import json
+ARQUIVO = "clientes.json"
+
 class Cliente:
     def __init__(self, id, nome, email, telefone, endereco):
         # atributos privados
@@ -135,16 +138,35 @@ class Cadastro:
         for cliente in self.clientes:
             print(cliente)
 
+    def salvar(self, caminho):
+        dados = [cliente.to_dict() for cliente in self.clientes]
+        with open(caminho, 'w', encoding='utf-8') as arquivo:
+            json.dump(dados, arquivo, ensure_ascii=False, indent=4)
+
+    def carregar(self, caminho):
+        try:
+            with open(caminho, 'r', encoding='utf-8') as arquivo:
+                dados = json.load(arquivo)
+        except FileNotFoundError:
+            return
+
+        self.clientes = []
+        for d in dados:
+            cliente = Cliente(d["id"], d["nome"], d["email"], d["telefone"], d["endereco"])
+            self.clientes.append(cliente)
+
 class Menu:
     def __init__(self):
         self.cadastro = Cadastro()
+        self.cadastro.carregar(ARQUIVO)
 
     def exibir_menu(self):
         while True:
             print("\nMenu:")
             print("[1] Cadastrar cliente")
             print("[2] Listar clientes")
-            print("[3] Sair")
+            print("[3] Salvar clientes em arquivo JSON")
+            print("[4] Sair")
 
             opcao = input("\nEscolha uma opção: ")
 
@@ -155,10 +177,14 @@ class Menu:
                 input("\nPressione Enter para voltar ao menu... ")
 
             elif opcao == "3":
+                self.cadastro.salvar(ARQUIVO)
+                print("Clientes salvos em arquivo JSON.")
+            elif opcao == "4":
+                self.cadastro.salvar(ARQUIVO)
                 print("Saindo...")
                 break
             else:
                 print("Opção inválida. Por favor, escolha uma opção válida.")
-                
+
 menu = Menu()
 menu.exibir_menu()
