@@ -44,6 +44,15 @@ class Cliente:
         return (f"ID: {self._id} | Nome: {self._nome} | E-mail: {self._email} | "
                 f"Telefone: {self._telefone} | Endereço: {self._endereco}")
 
+    def to_dict(self):
+        return {
+            "id": self._id,
+            "nome": self._nome,
+            "email": self._email,
+            "telefone": self._telefone,
+            "endereco": self._endereco
+        }
+
 class Cadastro:
     def __init__(self):
         self.clientes = []
@@ -150,6 +159,6 @@ class Menu:
                 break
             else:
                 print("Opção inválida. Por favor, escolha uma opção válida.")
-
+                
 menu = Menu()
 menu.exibir_menu()
